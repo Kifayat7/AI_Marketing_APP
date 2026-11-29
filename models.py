@@ -33,11 +33,15 @@ class User(Base):
     role_id = Column(Integer, ForeignKey("roles.id"), nullable=False)
     client_id = Column(Integer, ForeignKey("clients.id", ondelete="SET NULL"), nullable=True)
     is_active = Column(Boolean, default=True, nullable=False)
+    is_email_verified = Column(Boolean, default=False, nullable=False)
+    verification_code = Column(String(12), nullable=True)
+    verification_expires_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     last_login = Column(DateTime, nullable=True)
 
     role = relationship("Role", back_populates="users")
-    client = relationship("Client", back_populates="users")
+    client = relationship("Client", foreign_keys=[client_id], back_populates="users")
+    owned_clients = relationship("Client", foreign_keys="Client.owner_user_id", back_populates="owner")
     activity_logs = relationship("ActivityLog", back_populates="user")
 
 
@@ -45,6 +49,7 @@ class Client(Base):
     __tablename__ = "clients"
 
     id = Column(Integer, primary_key=True, index=True)
+    owner_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
     business_name = Column(String(160), unique=True, index=True, nullable=False)
     contact_person = Column(String(120), default="")
     email = Column(String(160), default="")
@@ -59,7 +64,8 @@ class Client(Base):
     is_active = Column(Boolean, default=True, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
-    users = relationship("User", back_populates="client")
+    owner = relationship("User", foreign_keys=[owner_user_id], back_populates="owned_clients")
+    users = relationship("User", foreign_keys=[User.client_id], back_populates="client")
     social_accounts = relationship("SocialAccount", back_populates="client", cascade="all, delete-orphan")
     posts = relationship("Post", back_populates="client", cascade="all, delete-orphan")
     campaigns = relationship("Campaign", back_populates="client", cascade="all, delete-orphan")

@@ -92,6 +92,7 @@ def seed_demo_data(db: Session) -> None:
                     role_id=roles["Super Admin"].id,
                     client_id=None,
                     is_active=True,
+                    is_email_verified=True,
                 ),
                 User(
                     full_name="Jordan Taylor",
@@ -100,6 +101,7 @@ def seed_demo_data(db: Session) -> None:
                     role_id=roles["Content Creator"].id,
                     client_id=c1.id,
                     is_active=True,
+                    is_email_verified=True,
                 ),
                 User(
                     full_name="Claire Bennett",
@@ -108,6 +110,7 @@ def seed_demo_data(db: Session) -> None:
                     role_id=roles["Client User"].id,
                     client_id=c1.id,
                     is_active=True,
+                    is_email_verified=True,
                 ),
             ]
             db.add_all(demo_users)

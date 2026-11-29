@@ -2,8 +2,29 @@ from pathlib import Path
 import streamlit as st
 from config import Config
 from database import get_db, init_db
-from  views import analytics, calendar, campaigns, clients, content_studio, customers, dashboard, email_marketing, media_library, publishing, settings, social_accounts, ai_generator
-from utils.authentication import authenticate_user, get_current_user, login_session, logout_session
+from views import (
+    analytics,
+    calendar,
+    campaigns,
+    clients,
+    content_studio,
+    customers,
+    dashboard,
+    email_marketing,
+    media_library,
+    publishing,
+    settings,
+    social_accounts,
+    ai_generator,
+)
+from utils.authentication import (
+    authenticate_user,
+    get_current_user,
+    login_session,
+    logout_session,
+    register_user_with_verification,
+    verify_user_email_code,
+)
 from utils.helpers import log_activity, seed_demo_data
 from utils.permissions import can_access_section
 
@@ -19,36 +40,75 @@ def _render_login_screen() -> None:
         """
         <div class="hub-header">
             <h1>AI Marketing Hub</h1>
-            <p>Multi-Client Marketing Command Center — Local-First, Open-Source Stack</p>
+            <p>Multi-Client Marketing Command Center — Cloud & Local Ready</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
-    st.info("Sign in with your workspace account. Demo credentials are shown below for local testing.")
+    st.info("Sign in with a verified account, or create a new account and verify your email.")
 
     col_form, col_demo = st.columns([1.3, 1])
     with col_form:
-        with st.form("login_form"):
-            email = st.text_input("Email Address", placeholder="admin@aimarketinghub.local")
-            password = st.text_input("Password", type="password", placeholder="Enter password")
-            submitted = st.form_submit_button("Sign In", type="primary", use_container_width=True)
+        tab_signin, tab_signup, tab_verify = st.tabs(["Sign In", "Create Account", "Verify Email"])
 
-        if submitted:
-            try:
-                with get_db() as db:
-                    user = authenticate_user(db, email, password)
-                    if user:
-                        login_session(user)
-                        log_activity(db, "User logged in", f"Role: {user.role.name}", user_id=user.id, client_id=user.client_id)
-                        st.rerun()
-                    else:
-                        st.error("Invalid email or password.")
-            except Exception as exc:
-                st.error(f"Authentication error: {exc}")
+        with tab_signin:
+            with st.form("login_form"):
+                email = st.text_input("Email Address", placeholder="you@example.com")
+                password = st.text_input("Password", type="password", placeholder="Enter password")
+                submitted = st.form_submit_button("Sign In", type="primary", use_container_width=True)
+
+            if submitted:
+                try:
+                    with get_db() as db:
+                        user, message = authenticate_user(db, email, password)
+                        if user:
+                            login_session(user)
+                            log_activity(db, "User logged in", f"Role: {user.role.name}", user_id=user.id, client_id=user.client_id)
+                            st.rerun()
+                        else:
+                            st.error(message)
+                except Exception as exc:
+                    st.error(f"Authentication error: {exc}")
+
+        with tab_signup:
+            with st.form("signup_form"):
+                full_name = st.text_input("Full Name", placeholder="Your Name")
+                reg_email = st.text_input("Valid Email Address", placeholder="name@example.com")
+                workspace_name = st.text_input("Your Workspace / Brand Name", placeholder="My Brand Workspace")
+                reg_password = st.text_input("Create Password", type="password", placeholder="At least 6 characters")
+                reg_submitted = st.form_submit_button("Send Verification Code", type="primary", use_container_width=True)
+
+            if reg_submitted:
+                try:
+                    with get_db() as db:
+                        ok, msg = register_user_with_verification(db, full_name, reg_email, reg_password, workspace_name)
+                        if ok:
+                            st.success(msg)
+                        else:
+                            st.error(msg)
+                except Exception as exc:
+                    st.error(f"Registration error: {exc}")
+
+        with tab_verify:
+            with st.form("verify_form"):
+                verify_email = st.text_input("Registered Email Address", placeholder="name@example.com")
+                code = st.text_input("6-Digit Verification Code", placeholder="123456")
+                verify_submitted = st.form_submit_button("Verify & Create Workspace", type="primary", use_container_width=True)
+
+            if verify_submitted:
+                try:
+                    with get_db() as db:
+                        ok, msg = verify_user_email_code(db, verify_email, code)
+                        if ok:
+                            st.success(msg)
+                        else:
+                            st.error(msg)
+                except Exception as exc:
+                    st.error(f"Verification error: {exc}")
 
     with col_demo:
         st.markdown('<div class="hub-card">', unsafe_allow_html=True)
-        st.markdown("**Demo Accounts (Local SQLite)**")
+        st.markdown("**Demo Accounts (Local Testing)**")
         st.caption("Super Admin: `admin@aimarketinghub.local` / `Admin@123`")
         st.caption("Content Creator: `creator@aimarketinghub.local` / `Creator@123`")
         st.caption("Client User: `claire@northwindroasters.example` / `Client@123`")
@@ -107,7 +167,7 @@ def main() -> None:
         f"""
         <div class="hub-header">
             <h1>{selected_section}</h1>
-            <p>AI Marketing Hub · Workspace: {user['role']} · Local SQLite Active</p>
+            <p>AI Marketing Hub · Workspace: {user['role']}</p>
         </div>
         """,
         unsafe_allow_html=True,
