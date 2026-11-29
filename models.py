@@ -14,6 +14,7 @@ from database import Base
 
 
 class Role(Base):
+    __table_args__ = {"extend_existing": True}
     __tablename__ = "roles"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -24,6 +25,7 @@ class Role(Base):
 
 
 class User(Base):
+    __table_args__ = {"extend_existing": True}
     __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -52,6 +54,7 @@ class User(Base):
 
 
 class PaymentRequest(Base):
+    __table_args__ = {"extend_existing": True}
     __tablename__ = "payment_requests"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -69,6 +72,7 @@ class PaymentRequest(Base):
 
 
 class Client(Base):
+    __table_args__ = {"extend_existing": True}
     __tablename__ = "clients"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -102,6 +106,7 @@ class Client(Base):
 
 
 class ClientSetting(Base):
+    __table_args__ = {"extend_existing": True}
     __tablename__ = "client_settings"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -116,6 +121,7 @@ class ClientSetting(Base):
 
 
 class SocialAccount(Base):
+    __table_args__ = {"extend_existing": True}
     __tablename__ = "social_accounts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -132,6 +138,7 @@ class SocialAccount(Base):
 
 
 class SocialToken(Base):
+    __table_args__ = {"extend_existing": True}
     __tablename__ = "social_tokens"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -145,6 +152,7 @@ class SocialToken(Base):
 
 
 class Campaign(Base):
+    __table_args__ = {"extend_existing": True}
     __tablename__ = "campaigns"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -166,6 +174,7 @@ class Campaign(Base):
 
 
 class MediaFile(Base):
+    __table_args__ = {"extend_existing": True}
     __tablename__ = "media_files"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -183,6 +192,7 @@ class MediaFile(Base):
 
 
 class Post(Base):
+    __table_args__ = {"extend_existing": True}
     __tablename__ = "posts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -206,6 +216,7 @@ class Post(Base):
 
 
 class ScheduledPost(Base):
+    __table_args__ = {"extend_existing": True}
     __tablename__ = "scheduled_posts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -220,6 +231,7 @@ class ScheduledPost(Base):
 
 
 class EmailCampaign(Base):
+    __table_args__ = {"extend_existing": True}
     __tablename__ = "email_campaigns"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -240,6 +252,7 @@ class EmailCampaign(Base):
 
 
 class EmailContact(Base):
+    __table_args__ = {"extend_existing": True}
     __tablename__ = "email_contacts"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -256,6 +269,7 @@ class EmailContact(Base):
 
 
 class Customer(Base):
+    __table_args__ = {"extend_existing": True}
     __tablename__ = "customers"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -273,6 +287,7 @@ class Customer(Base):
 
 
 class AnalyticsRecord(Base):
+    __table_args__ = {"extend_existing": True}
     __tablename__ = "analytics_records"
 
     id = Column(Integer, primary_key=True, index=True)
@@ -295,6 +310,7 @@ class AnalyticsRecord(Base):
 
 
 class ActivityLog(Base):
+    __table_args__ = {"extend_existing": True}
     __tablename__ = "activity_logs"
 
     id = Column(Integer, primary_key=True, index=True)
