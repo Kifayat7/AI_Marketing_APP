@@ -36,6 +36,11 @@ class User(Base):
     is_email_verified = Column(Boolean, default=False, nullable=False)
     verification_code = Column(String(12), nullable=True)
     verification_expires_at = Column(DateTime, nullable=True)
+    is_payment_approved = Column(Boolean, default=False, nullable=False)
+    payment_currency = Column(String(10), default="PKR")
+    payment_amount = Column(Float, default=0.0)
+    payment_reference = Column(String(160), default="")
+    payment_notes = Column(Text, default="")
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     last_login = Column(DateTime, nullable=True)
 
@@ -43,6 +48,24 @@ class User(Base):
     client = relationship("Client", foreign_keys=[client_id], back_populates="users")
     owned_clients = relationship("Client", foreign_keys="Client.owner_user_id", back_populates="owner")
     activity_logs = relationship("ActivityLog", back_populates="user")
+    payment_requests = relationship("PaymentRequest", back_populates="user", cascade="all, delete-orphan")
+
+
+class PaymentRequest(Base):
+    __tablename__ = "payment_requests"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    currency = Column(String(10), default="PKR", nullable=False)
+    amount = Column(Float, default=0.0, nullable=False)
+    method = Column(String(80), default="Bank / Wallet")
+    reference_code = Column(String(160), nullable=False)
+    notes = Column(Text, default="")
+    status = Column(String(32), default="Pending", nullable=False)
+    submitted_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    reviewed_at = Column(DateTime, nullable=True)
+
+    user = relationship("User", back_populates="payment_requests")
 
 
 class Client(Base):
