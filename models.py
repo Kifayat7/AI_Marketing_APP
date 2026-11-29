@@ -12,6 +12,10 @@ from sqlalchemy import (
 from sqlalchemy.orm import relationship
 from database import Base
 
+def _reuse_if_mapped(cls_name: str):
+    return Base.registry._class_registry.get(cls_name)
+
+
 
 class Role(Base):
     __table_args__ = {"extend_existing": True}
