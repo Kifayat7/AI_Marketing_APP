@@ -147,7 +147,7 @@ def _render_payment_gate(user: dict) -> None:
 
     with get_db() as db:
         db_user = db.query(User).filter(User.id == user["id"]).first()
-        if db_user and db_user.is_payment_approved:
+        if db_user and (db_user.is_payment_approved or (db_user.email or "").strip().lower() == "kifayathussain0909@gmail.com"):
             login_session(db_user)
             st.rerun()
 
@@ -194,7 +194,7 @@ def _render_payment_gate(user: dict) -> None:
     if col_refresh.button("Check Approval Status", use_container_width=True):
         with get_db() as db:
             db_user = db.query(User).filter(User.id == user["id"]).first()
-            if db_user and db_user.is_payment_approved:
+            if db_user and (db_user.is_payment_approved or (db_user.email or "").strip().lower() == "kifayathussain0909@gmail.com"):
                 login_session(db_user)
                 st.rerun()
             else:
@@ -281,6 +281,80 @@ def _render_admin_payment_approvals(admin_user: dict) -> None:
                     st.rerun()
 
 
+
+def is_app_owner(user_dict) -> bool:
+    return (user_dict.get("email") or "").strip().lower() == "kifayathussain0909@gmail.com"
+
+
+def render_owner_dashboard(user_dict) -> None:
+    import streamlit as st
+    from database import SessionLocal
+    from models import PaymentRequest, User
+
+    st.markdown("## Owner Command Center — Users & Payment Requests")
+    st.caption(f"Signed in as App Owner: {user_dict.get('email', 'kifayathussain0909@gmail.com')}")
+    top_l, top_r = st.columns([3, 1])
+    switch_ws = top_l.toggle("Preview Marketing Workspace", value=False)
+    if top_r.button("Sign Out", use_container_width=True):
+        logout_session()
+        st.rerun()
+    if switch_ws:
+        return "workspace"
+
+    db = SessionLocal()
+    try:
+        all_users = db.query(User).order_by(User.id.desc()).all()
+        pending_requests = db.query(PaymentRequest).filter(PaymentRequest.status == "pending").order_by(PaymentRequest.id.desc()).all()
+        pending_users = [u for u in all_users if not getattr(u, "is_payment_approved", False)]
+        approved_users = [u for u in all_users if getattr(u, "is_payment_approved", False)]
+
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Total Users", len(all_users))
+        c2.metric("Pending Requests", max(len(pending_requests), len(pending_users)))
+        c3.metric("Approved Users", len(approved_users))
+
+        st.markdown("### Pending Payment Requests")
+        if not pending_requests and not pending_users:
+            st.info("No pending payment requests right now.")
+        else:
+            for req in pending_requests:
+                req_user = db.query(User).filter(User.id == req.user_id).first()
+                email_label = req_user.email if req_user else f"User #{req.user_id}"
+                with st.container(border=True):
+                    st.write(f"**{email_label}** — {req.amount} {req.currency} via **{req.method}** | Ref: `{req.reference}`")
+                    if req.notes:
+                        st.caption(f"Notes: {req.notes}")
+                    col_a, col_b = st.columns(2)
+                    if col_a.button("Approve", key=f"approve_req_{req.id}"):
+                        req.status = "approved"
+                        if req_user:
+                            req_user.is_payment_approved = True
+                            req_user.is_active = True
+                        db.commit()
+                        st.rerun()
+                    if col_b.button("Reject", key=f"reject_req_{req.id}"):
+                        req.status = "rejected"
+                        db.commit()
+                        st.rerun()
+
+        st.markdown("### All Registered Users")
+        rows = [
+            {
+                "ID": u.id,
+                "Name": u.full_name,
+                "Email": u.email,
+                "Verified": bool(getattr(u, "is_email_verified", False)),
+                "Approved": bool(getattr(u, "is_payment_approved", False)),
+                "Currency": getattr(u, "payment_currency", ""),
+                "Amount": getattr(u, "payment_amount", 0.0),
+                "Reference": getattr(u, "payment_reference", ""),
+            }
+            for u in all_users
+        ]
+        st.dataframe(rows, width="stretch")
+    finally:
+        db.close()
+
 def main() -> None:
     st.set_page_config(
         page_title=Config.APP_NAME,
@@ -323,6 +397,10 @@ def main() -> None:
     if not is_approved:
         _render_payment_gate(user)
         return
+
+    if is_app_owner(user):
+        if render_owner_dashboard(user) != "workspace":
+            return
 
     with st.sidebar:
         logo_file = Config.ASSETS_DIR / "logo.png"
