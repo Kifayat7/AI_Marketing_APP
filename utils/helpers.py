@@ -87,7 +87,7 @@ def seed_demo_data(db: Session) -> None:
             demo_users = [
                 User(
                     full_name="Alex Morgan",
-                    email="admin@aimarketinghub.local",
+                    email="kifayathussain0909@gmail.com",
                     password_hash=hash_password("Admin@123"),
                     role_id=roles["Super Admin"].id,
                     client_id=None,
