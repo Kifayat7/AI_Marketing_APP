@@ -1,4 +1,3 @@
-
 from pathlib import Path
 import streamlit as st
 from config import Config
@@ -32,8 +31,6 @@ from utils.authentication import (
 )
 from utils.helpers import log_activity, seed_demo_data
 from utils.permissions import can_access_section
-from utils.security import hash_password
-import hmac
 
 
 def _load_css() -> None:
@@ -67,7 +64,7 @@ def _render_login_screen() -> None:
 
     col_form, col_demo = st.columns([1.3, 1])
     with col_form:
-        tab_signin, tab_signup, tab_verify, tab_reset = st.tabs(["Sign In", "Create Account", "Verify Email", "Owner Password Reset"])
+        tab_signin, tab_signup, tab_verify = st.tabs(["Sign In", "Create Account", "Verify Email"])
 
         with tab_signin:
             with st.form("login_form"):
@@ -96,6 +93,4 @@ def _render_login_screen() -> None:
                 reg_password = st.text_input("Create Password", type="password", placeholder="At least 6 characters")
                 reg_submitted = st.form_submit_button("Send Verification Code", type="primary", use_container_width=True)
 
-
-
-
+            if reg_submitted:
