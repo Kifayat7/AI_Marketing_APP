@@ -93,15 +93,4 @@ def _render_login_screen() -> None:
                 reg_password = st.text_input("Create Password", type="password", placeholder="At least 6 characters")
                 reg_submitted = st.form_submit_button("Send Verification Code", type="primary", use_container_width=True)
 
-                        if reg_submitted:
-                try:
-                    with get_db() as db:
-                        ok, msg = register_user_with_verification(
-                            db, full_name, reg_email, reg_password, workspace_name
-                        )
-                        if ok:
-                            st.success(msg)
-                        else:
-                            st.error(msg)
-                except Exception as exc:
-                    st.error(f"Registration error: {exc}")
+            if reg_submitted:
