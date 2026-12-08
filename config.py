@@ -18,9 +18,11 @@ DEV_MODE = _bool("DEV_MODE")          # NEVER true in production: shows emails/l
 DB_PATH = Path(os.getenv("MARKETING_HUB_DB", BASE_DIR / "database" / "marketing_hub.db"))
 if not DB_PATH.is_absolute():
     DB_PATH = BASE_DIR / DB_PATH
-DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip().strip("\"'").strip()
 if DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+    DATABASE_URL = "postgresql://" + DATABASE_URL[len("postgres://"):]
+if DATABASE_URL.startswith("postgresql://"):          # newer SQLAlchemy would otherwise look for "psycopg" (v3)
+    DATABASE_URL = "postgresql+psycopg2://" + DATABASE_URL[len("postgresql://"):]
 
 TIMEZONE = os.getenv("APP_TIMEZONE", "Asia/Karachi")
 OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
