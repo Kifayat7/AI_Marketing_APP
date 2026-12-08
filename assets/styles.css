@@ -1,0 +1,23 @@
+[data-testid="stSidebar"] { background: linear-gradient(180deg, #14123a 0%, #1e1b4b 100%); }
+[data-testid="stSidebar"] * { color: #e7e5ff !important; }
+[data-testid="stSidebarNav"] a[aria-current="page"] { background: rgba(109, 74, 255, .45); border-radius: 10px; }
+.stButton > button, .stFormSubmitButton > button, .stDownloadButton > button {
+  border-radius: 10px; font-weight: 600; }
+.stButton > button[kind="primary"], .stFormSubmitButton > button[kind="primary"],
+.stFormSubmitButton > button[kind="primaryFormSubmit"] {
+  background: linear-gradient(90deg, #6d4aff, #3b82f6); border: 0; color: #fff; }
+.kpi { border-radius: 16px; padding: 16px 18px; border: 1px solid rgba(109, 74, 255, .18);
+  background: rgba(109, 74, 255, .06); }
+.kpi .l { font-size: .8rem; opacity: .75; } .kpi .v { font-size: 1.8rem; font-weight: 700; }
+.kpi .s { font-size: .72rem; opacity: .6; }
+.hero { background: linear-gradient(135deg, #6d4aff, #3b82f6); color: #fff; border-radius: 18px;
+  padding: 28px 32px; margin-bottom: 18px; }
+.hero h1, .hero p { color: #fff !important; margin: 0; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .75rem;
+  background: rgba(245, 158, 11, .18); color: #b45309; }
+
+/* sidebar buttons: dark text on their white background (overrides the light sidebar text rule) */
+[data-testid="stSidebar"] .stButton button, [data-testid="stSidebar"] .stButton button *,
+[data-testid="stSidebar"] .stLinkButton a, [data-testid="stSidebar"] .stLinkButton a *,
+[data-testid="stSidebar"] [data-testid="stLinkButton"] a, [data-testid="stSidebar"] [data-testid="stLinkButton"] a *,
+[data-testid="stSidebar"] a[kind] , [data-testid="stSidebar"] a[kind] * { color: #1e1b4b !important; }

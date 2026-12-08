@@ -1,0 +1,10 @@
+.env
+database/*.db
+uploads/*
+!uploads/.gitkeep
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+database/.token_key
